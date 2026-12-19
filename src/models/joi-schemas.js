@@ -21,13 +21,14 @@ export const UserProfileSpec = Joi.object({
   firstName: Joi.string().trim().min(1).max(60).example("Homer"),
   lastName: Joi.string().trim().min(1).max(60).example("Simpson"),
   email: Joi.string().trim().email().lowercase().example("homer@simpson.com"),
-})
+}).min(1)
   .label("UserProfile");
 
 export const PlaceSpec = Joi.object({
   name: Joi.string().trim().min(1).max(100).example("Example Trail").required(),
   description: Joi.string().trim().max(2000).allow("").default(""),
   difficulty: Joi.string().trim().valid(...TRAIL_DIFFICULTIES).allow("").default(""),
+  category: Joi.string().trim().max(60).allow(""),
   distanceKm: Joi.number().empty("").min(0.1).allow(null),  
   latitude: Joi.number().empty("").min(-90).max(90).allow(null),
   longitude: Joi.number().empty("").min(-180).max(180).allow(null),
@@ -37,6 +38,7 @@ export const PlaceUpdateSpec = Joi.object({
   name: Joi.string().trim().min(1).max(100).example("Example Trail"),
   description: Joi.string().trim().max(2000).allow(""),
   difficulty: Joi.string().trim().valid(...TRAIL_DIFFICULTIES).allow(""),
+  category: Joi.string().trim().max(60).allow(""),
   distanceKm: Joi.number().empty("").min(0.1).allow(null),  
   latitude: Joi.number().empty("").min(-90).max(90).allow(null),
   longitude: Joi.number().empty("").min(-180).max(180).allow(null),

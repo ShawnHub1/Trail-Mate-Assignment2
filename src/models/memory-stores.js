@@ -34,11 +34,15 @@ export const userStore = {
   async updateUser(id, changes) {
     const user = users.get(id);
     if (!user) return null;
-    const email = changes.email.trim().toLowerCase();
-    if ([...users.values()].some((candidate) => candidate._id !== id && candidate.email === email)) {
-      throw new Error("An account with that email already exists.");
+    const updatedChanges = { ...changes };
+    if (changes.email !== undefined) {
+      const email = changes.email.trim().toLowerCase();
+      if ([...users.values()].some((candidate) => candidate._id !== id && candidate.email === email)) {
+        throw new Error("An account with that email already exists.");
+      }
+      updatedChanges.email = email;
     }
-    Object.assign(user, { ...changes, email });
+    Object.assign(user, updatedChanges);
     return publicUser(user);
   },
   async verifyPassword(user, password) { return verifyPassword(user?.password, password); },

@@ -4,6 +4,7 @@
   <h1 class="title mt-4">{{place.name}}</h1>
   {{#if place.imageUrl}}<figure class="image mb-4"><img src="{{place.imageUrl}}" alt="Photo of {{place.name}}" style="max-width: 48rem; max-height: 32rem; object-fit: contain;"></figure>{{/if}}
   {{#if place.difficulty}}<p class="mb-2"><strong>Difficulty:</strong> {{place.difficulty}}</p>{{/if}}
+  {{#if place.category}}<p class="mb-2"><strong>Category:</strong> {{place.category}}</p>{{/if}}
   {{#if place.distanceKm}}<p class="mb-2"><strong>Distance:</strong> {{place.distanceKm}} km</p>{{/if}}  
  {{#if place.description}}<p class="content">{{place.description}}</p>{{else}}<p class="has-text-grey">No description has been added.</p>{{/if}}
   {{#if place.latitude}}

@@ -9,7 +9,7 @@ const placeSchema = new Schema({
   description: { type: String, trim: true, maxlength: 2000 },
   difficulty: { type: String, trim: true, enum: ["", ...TRAIL_DIFFICULTIES], default: "" },
   distanceKm: { type: Number, min: 0.1, default: null },  
-  category: { type: String, trim: true },
+  category: { type: String, trim: true, maxlength: 60, default: "" },
   latitude: { type: Number, min: -90, max: 90, default: null },
   longitude: { type: Number, min: -180, max: 180, default: null },
   imageUrl: String,

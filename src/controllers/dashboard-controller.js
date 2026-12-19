@@ -54,6 +54,7 @@ export const dashboardController = {
         name: request.payload.name,
         description: request.payload.description,
         difficulty: request.payload.difficulty ?? "",
+        category: request.payload.category ?? "",
         distanceKm: request.payload.distanceKm ?? null,        
         latitude: request.payload.latitude ?? null,
         longitude: request.payload.longitude ?? null,

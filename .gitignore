@@ -75,6 +75,9 @@ web_modules/
 
 # dotenv environment variables file
 .env
+.playwright/
+playwright-report/
+test-results/
 .env.test
 .env.production
 
