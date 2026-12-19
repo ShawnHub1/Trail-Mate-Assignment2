@@ -28,6 +28,7 @@ When coordinates are saved, you can open the place in OpenStreetMap
 
 5. Open [http://localhost:3000](http://localhost:3000), create an account, and add a place.
 
+
 ## API documentation
 
 Open `/documentation` for Swagger UI or `/swagger.json` for the generated Swagger 2.0 description. `hapi-swagger` builds both from the Hapi route definitions and Joi schemas. API signup is `POST /api/users` and login is `POST /api/users/authenticate`; both return a bearer token. Send it on protected API requests as `Authorization: Bearer <token>`. Protected routes include `/api/users/me` and all `/api/places` routes. The website's regular browser pages continue to use cookie sessions.
