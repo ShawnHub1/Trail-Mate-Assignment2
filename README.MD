@@ -1,91 +1,128 @@
-# Trail Mate
+# Trail Mate — Assignment 2
 
-Trail Mate is a small web app for saving trails and hikes. You can add a name, an optional description, difficulty, distance, A picture and coordinates.
-When coordinates are saved, you can open the place in OpenStreetMap 
+Trail Mate is a hiking and places app with a Hapi backend API and a SvelteKit frontend. The backend handles accounts, JWT authentication, and place data. The SvelteKit app calls that API for signup, login, and adding trails.
 
-## What you need
+## Requirements
 
 - Node.js and npm
-- A MongoDB database: local MongoDB for development, or MongoDB Atlas for hosted use
-- MongoDB Compass 
+- MongoDB for persistent local development (or MongoDB Atlas)
+- MongoDB Compass (optional, for viewing database records)
+- Chromium for Playwright browser tests
 
-## Set up and run
+## First-time setup
 
-1. Copy `.env.example` to `.env`:
+### Hapi backend
 
-   ```sh
-   cp .env.example .env
-   ```
+From the Assignment 2 repository root:
 
-2. Open `.env` and replace the `COOKIE_PASSWORD` and `JWT_SECRET` placeholders with private random values at least 32 characters long. Keep `.env` private; it is not meant to be committed or shared.
-3. For local development, the example `DATABASE_URL` connects to `trail_mate` on your computer. You can instead use an Atlas connection string; keep credentials private and do not commit `.env`.
-4. Install the project packages and start the app:
+```sh
+npm install
+```
 
-   ```sh
-   npm install
-   npm run dev
-   ```
+Copy `.env.example` to `.env`. Set private values for `COOKIE_PASSWORD` and `JWT_SECRET`, each at least 32 characters long. Set `DATABASE_URL` to your local MongoDB or Atlas database if you want data to persist. Keep `.env` private and do not commit it.
 
-5. Open [http://localhost:3000](http://localhost:3000), create an account, and add a place.
+### SvelteKit frontend
 
+Install the frontend packages:
 
-## API documentation
+```sh
+cd Trail_Mate-svelte
+npm install
+```
 
-Open `/documentation` for Swagger UI or `/swagger.json` for the generated Swagger 2.0 description. `hapi-swagger` builds both from the Hapi route definitions and Joi schemas. API signup is `POST /api/users` and login is `POST /api/users/authenticate`; both return a bearer token. Send it on protected API requests as `Authorization: Bearer <token>`. Protected routes include `/api/users/me` and all `/api/places` routes. The website's regular browser pages continue to use cookie sessions.
+Create `Trail_Mate-svelte/.env` with the local Hapi API address:
 
-## View data in Compass
+```env
+API_BASE_URL=http://localhost:3000
+```
 
-For the local development database, connect Compass to:
+`API_BASE_URL` is public configuration, so it contains no credentials. For deployment, set it to the deployed Hapi API origin.
+
+## Run locally
+
+Run the backend and frontend in separate VS Code terminals. Start Hapi first so the API is ready for the frontend.
+
+**Terminal 1 — from the repository root:**
+
+```sh
+npm start
+```
+
+Hapi should report that it is running on port `3000`.
+
+**Terminal 2 — from `Trail_Mate-svelte`:**
+
+```sh
+npm run dev
+```
+
+Open the SvelteKit frontend at [http://localhost:5173](http://localhost:5173). The Hapi website and API are at [http://localhost:3000](http://localhost:3000); Swagger UI is at [http://localhost:3000/documentation](http://localhost:3000/documentation).
+
+Keep both terminals running while using signup, login, or other API-backed frontend features. If Vite reports that another process already owns port 5173, stop that process with Ctrl+C in its terminal before starting it again.
+
+## API and authentication
+
+The API is documented in Swagger at `/documentation`; `/swagger.json` provides its generated OpenAPI description. Signup is `POST /api/users` and login is `POST /api/users/authenticate`. Both return a JWT bearer token. Protected requests send it in the `Authorization: Bearer <token>` header. `/api/users/me` and the `/api/places` routes require a token.
+
+The existing Hapi website continues to use cookie sessions. In the SvelteKit app, signup and login save the returned token in shared in-memory state and use it for the protected Add Trail request. That state is cleared on logout and when the page is refreshed, so users need to sign in again after a refresh.
+
+## Current frontend features
+
+The SvelteKit app currently includes signup, login, logout, and an authenticated Add Trail form. The form sends the place name, description, difficulty, category, distance, and optional coordinate pair to Hapi. The backend supports place create, list, detail, update, and delete API routes, and its existing Hapi pages support the broader place workflow.
+
+The Hapi app also has Cloudinary image upload/delete support for its website forms. The SvelteKit Add Trail form does not currently upload images.
+
+## Tests and checks
+
+Run the Hapi unit/API tests:
+
+```sh
+npm test
+```
+
+Install Playwright's browser once if needed:
+
+```sh
+npx playwright install chromium
+```
+
+Run the complete end-to-end suite:
+
+```sh
+npm run test:e2e
+```
+
+Playwright starts Hapi on port `3100` and SvelteKit on port `5173`. The test Hapi process uses temporary in-memory storage, so E2E accounts and places do not modify the database configured in `.env`. The suite covers the Hapi website, API authentication and place operations, and the SvelteKit signup → add trail → logout → login → add trail flow.
+
+To watch the SvelteKit browser flow:
+
+```sh
+npm run test:e2e -- --headed --grep "SvelteKit:"
+```
+
+Check SvelteKit types and accessibility diagnostics:
+
+```sh
+cd Trail_Mate-svelte
+npm run check
+```
+
+The frontend uses Svelte 5 and TypeScript 6.
+
+## Database
+
+With `DATABASE_URL` set, accounts and places persist in MongoDB across restarts. Without it, Hapi uses temporary in-memory storage, and that data is lost when the process stops.
+
+For local MongoDB, Compass can connect to:
 
 ```text
 mongodb://127.0.0.1:27017/trail_mate
 ```
 
-The app saves accounts in the `users` collection and places in the `places` collection. MongoDB creates these after the app first saves data.
+The app stores records in the `users` and `places` collections. Atlas uses the connection string in `DATABASE_URL`; keep that value private.
 
-For Atlas, use the same Atlas connection string configured as `DATABASE_URL` in the app. The database name is the path after the cluster hostname in the URI, for example `/trail_mate`; the `users` and `places` collections appear in that database after their first records are saved.
+## Deployment notes
 
-## Production database: MongoDB Atlas
+The Hapi service is configured for Render. Set `DATABASE_URL`, `COOKIE_PASSWORD`, `JWT_SECRET`, and `CORS_ORIGINS` in Render's environment settings. `CORS_ORIGINS` should contain the exact deployed SvelteKit origin, without a trailing slash. Keep `JWT_SECRET` stable across deploys; API tokens expire after one hour.
 
-The deployed web app uses MongoDB Atlas through the `DATABASE_URL` environment variable. In Atlas, create a database user, allow the Render service to connect through Atlas Network Access, and copy the application connection string. Add a database name after the cluster hostname, such as `/trail_mate`, and URL-encode any reserved characters in the username or password.
-
-Set `DATABASE_URL` in the Render service's Environment settings. Do not put the connection string in source code, the README, or a committed `.env` file. The app selects its MongoDB stores at startup when `DATABASE_URL` is present; without it, the app falls back to temporary in-memory storage.
-
-## Render deployment
-
-The production web service is hosted on Render:
-
-- **Live app:** [https://trail-mate-production.onrender.com](https://trail-mate-production.onrender.com)
-- **Build command:** `npm install`
-- **Start command:** `npm start`
-
-Configure these environment variables in the Render service settings:
-
-- `DATABASE_URL` — the private MongoDB Atlas connection string, including the intended database name
-- `COOKIE_PASSWORD` — a private random value of at least 32 characters
-- `JWT_SECRET` — a private random value of at least 32 characters used to sign API tokens
-- `CORS_ORIGINS` — comma-separated exact origin(s) allowed to call the API, such as `https://your-svelte-site.netlify.app` (no trailing slash)
-- `COOKIE_NAME` — for example, `trailmate`
-- `HOST` — `0.0.0.0`, so Render can reach the web server
-
-Render supplies the `PORT` value; the app should listen on that port. Never commit production credentials. After pushing a change to the connected branch, Render builds and deploys that revision.
-
-For local SvelteKit development, `http://localhost:5173` and `http://127.0.0.1:5173` are allowed automatically. In production, set `CORS_ORIGINS` on Render to the deployed SvelteKit site's origin. API tokens last one hour; users sign in again to get a new token. Keep `JWT_SECRET` stable across deploys so existing tokens remain valid until they expire.
-
-## How places work
-
-Only the place name is required. Description, difficulty, category, distance in kilometres, and coordinates are optional. Category is validated and stored with the place, and is included in API create and update requests and responses. Choose Easy, Moderate, or Hard for difficulty. Coordinates must be entered as a latitude and longitude pair. The place list and detail page show category, difficulty, and distance; the detail page also offers an OpenStreetMap link when coordinates are present.
-
-When `DATABASE_URL` is set, accounts and places persist in MongoDB across app restarts. Without it, the app uses temporary in-memory storage. Data from the in-memory store is not copied into MongoDB automatically.
-
-## Useful commands
-
-```sh
-npm run dev  # Start the app with automatic reloads
-npm start    # Start the app
-npm test     # Run the automated tests
-npx playwright install chromium # Install the browser for the end-to-end suite (once)
-npm run test:e2e # Run browser and API end-to-end tests
-npm run test:e2e -- --headed --grep "browser:" # Watch the browser journey
-npm run lint # Check JavaScript style
-```
+Render supplies `PORT`; Hapi uses it at startup. Set `HOST` to `0.0.0.0` if needed by the service configuration. The SvelteKit frontend is a separate app and needs a supported SvelteKit deployment adapter and `API_BASE_URL` set to the Hapi service's public origin when it is deployed.

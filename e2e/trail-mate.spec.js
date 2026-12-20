@@ -78,6 +78,38 @@ test("browser: account signup, profile update, place create/edit/delete, and log
   await expect(page).toHaveURL(/\/login$/);
 });
 
+test("SvelteKit: signup, create a trail, logout, and log back in through the Hapi API", async ({ page }) => {
+  const account = uniqueAccount();
+  const frontend = "http://127.0.0.1:5173";
+
+  await page.goto(`${frontend}/signup`, { waitUntil: "networkidle" });
+  await page.locator("#first-name").fill(account.firstName);
+  await page.locator("#last-name").fill(account.lastName);
+  await page.locator("#email").fill(account.email);
+  await page.locator("#password").fill(account.password);
+  await page.getByRole("button", { name: "Sign Up" }).click();
+  await expect(page).toHaveURL(`${frontend}/Trail`);
+
+  await page.locator("#trail-name").fill("SvelteKit integration test trail");
+  await page.locator("#trail-description").fill("Created through the SvelteKit form and Hapi API.");
+  await page.locator("#trail-category").fill("Coastal walk");
+  await page.getByRole("button", { name: "Add trail" }).click();
+  await expect(page.getByText("Trail added successfully.")).toBeVisible();
+
+  await page.goto(`${frontend}/Logout`);
+  await expect(page).toHaveURL(`${frontend}/`);
+  await page.goto(`${frontend}/login`, { waitUntil: "networkidle" });
+  await page.locator("#email").fill(account.email);
+  await page.locator("#password").fill(account.password);
+  await page.getByRole("button", { name: "Log In" }).click();
+  await expect(page).toHaveURL(`${frontend}/Trail`);
+
+  await page.locator("#trail-name").fill("SvelteKit trail after login");
+  await page.locator("#trail-category").fill("Hiking");
+  await page.getByRole("button", { name: "Add trail" }).click();
+  await expect(page.getByText("Trail added successfully.")).toBeVisible();
+});
+
 test("API: signup, login, profile read/update, and protected routes", async ({ request }) => {
   const account = uniqueAccount();
   const signup = await request.post("/api/users", { data: account });

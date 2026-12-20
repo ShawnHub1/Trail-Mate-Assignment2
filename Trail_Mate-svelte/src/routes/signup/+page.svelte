@@ -1,3 +1,7 @@
+<script lang="ts">
+  import SignupForm from "./SignupForm.svelte";
+</script>
+
 <section class="hero is-fullheight is-default is-bold">
   <div class="hero-body">
     <div class="container">
